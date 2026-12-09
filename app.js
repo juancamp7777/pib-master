@@ -7,14 +7,27 @@ const MONEDA = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'CO
 const $ = (s) => document.querySelector(s);
 
 // factor = cuánto tarda respecto a un carro normal (la moto esquiva el tráfico)
+const SV = (d) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  moto: SV('<circle cx="7" cy="21" r="4.2"/><circle cx="25" cy="21" r="4.2"/><path d="M7 21l5-8h7l3 8M12 13l-2-3H7M19 13l2-4h3M15 21h7"/>'),
+  carro: SV('<path d="M4 21v-4.5l2.6-6A2.5 2.5 0 0 1 8.9 9h14.2a2.5 2.5 0 0 1 2.3 1.5l2.6 6V21a1 1 0 0 1-1 1h-2"/><path d="M8 22H5a1 1 0 0 1-1-1M12 22h8M4.5 16h23"/><circle cx="10" cy="22" r="2.2"/><circle cx="22" cy="22" r="2.2"/>'),
+  taxi: SV('<path d="M13 5h6v3h-6z"/><path d="M4 21v-4.5l2.6-6A2.5 2.5 0 0 1 8.9 9h14.2a2.5 2.5 0 0 1 2.3 1.5l2.6 6V21a1 1 0 0 1-1 1h-2M8 22H5a1 1 0 0 1-1-1M12 22h8M4.5 16h23"/><circle cx="10" cy="22" r="2.2"/><circle cx="22" cy="22" r="2.2"/>'),
+  confort: SV('<path d="M3.5 21v-5l3-6.5A2.5 2.5 0 0 1 8.8 8h14.4a2.5 2.5 0 0 1 2.3 1.5l3 6.5v5a1 1 0 0 1-1 1h-2M7.5 22h-3a1 1 0 0 1-1-1M12 22h8M3.5 15.5h25M16 8v7.5"/><circle cx="10" cy="22" r="2.4"/><circle cx="22" cy="22" r="2.4"/>'),
+  xl: SV('<path d="M3 21V9.5A2.5 2.5 0 0 1 5.5 7h15.3a2.5 2.5 0 0 1 2 1L28 14.5V21a1 1 0 0 1-1 1h-2M7.5 22H4a1 1 0 0 1-1-1M12 22h8M3 14.5h25M11 7v7.5M18 7v7.5"/><circle cx="10" cy="22" r="2.3"/><circle cx="22" cy="22" r="2.3"/>'),
+  lujo: SV('<path d="M2.5 20.5v-3l4.5-5.2c.7-.8 1.6-1.3 2.7-1.3h9.6c1 0 2 .4 2.6 1.2l2.6 3.3 3.6 1a1.5 1.5 0 0 1 1.1 1.5v2.5a1 1 0 0 1-1 1H26M8 21.5H3.5a1 1 0 0 1-1-1M12 21.5h9M6 16.5h22"/><circle cx="10" cy="21.5" r="2.2"/><circle cx="23.5" cy="21.5" r="2.2"/>'),
+  envio: SV('<path d="M16 3.5 27 9v14l-11 5.5L5 23V9z"/><path d="M5 9l11 5.5L27 9M16 14.5v14M10.5 6.2l11 5.6"/>'),
+  persona: SV('<circle cx="16" cy="10" r="4.5"/><path d="M7 27c0-5 4-8.5 9-8.5s9 3.5 9 8.5"/>'),
+  estrella: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+  check: SV('<path d="M7 16.5l6 6L25 10"/>'),
+};
 const VEHICULOS = [
-  { id: 'moto',      nombre: 'Moto',     icono: '🏍️', base: 2000, km: 850,  min: 120, minima: 4500,  factor: 0.75, cap: 1, desc: 'La más rápida y barata', etiqueta: 'Rápido' },
-  { id: 'economico', nombre: 'Carro',    icono: '🚗', base: 3500, km: 1250, min: 220, minima: 7000,  factor: 1,    cap: 4, desc: 'Viajes del día a día' },
-  { id: 'taxi',      nombre: 'Taxi',     icono: '🚕', base: 3800, km: 1300, min: 230, minima: 7500,  factor: 1,    cap: 4, desc: 'Taxi amarillo certificado' },
-  { id: 'confort',   nombre: 'Confort',  icono: '🚙', base: 5000, km: 1650, min: 280, minima: 10000, factor: 1,    cap: 4, desc: 'Carros nuevos y amplios' },
-  { id: 'xl',        nombre: 'XL / Van', icono: '🚐', base: 6500, km: 2100, min: 330, minima: 14000, factor: 1.1,  cap: 6, desc: 'Para grupos y maletas' },
-  { id: 'lujo',      nombre: 'Lujo',     icono: '🏎️', base: 9000, km: 3000, min: 450, minima: 22000, factor: 1,    cap: 4, desc: 'Experiencia premium' },
-  { id: 'envio',     nombre: 'Envíos',   icono: '📦', base: 2500, km: 900,  min: 100, minima: 5000,  factor: 0.8,  cap: 0, desc: 'Paquetes y domicilios' },
+  { id: 'moto',      nombre: 'Moto',     icono: IC.moto, base: 2000, km: 850,  min: 120, minima: 4500,  factor: 0.75, cap: 1, desc: 'La más rápida y barata', etiqueta: 'Rápido' },
+  { id: 'economico', nombre: 'Carro',    icono: IC.carro, base: 3500, km: 1250, min: 220, minima: 7000,  factor: 1,    cap: 4, desc: 'Viajes del día a día' },
+  { id: 'taxi',      nombre: 'Taxi',     icono: IC.taxi, base: 3800, km: 1300, min: 230, minima: 7500,  factor: 1,    cap: 4, desc: 'Taxi certificado' },
+  { id: 'confort',   nombre: 'Confort',  icono: IC.confort, base: 5000, km: 1650, min: 280, minima: 10000, factor: 1,    cap: 4, desc: 'Carros nuevos y amplios' },
+  { id: 'xl',        nombre: 'XL / Van', icono: IC.xl, base: 6500, km: 2100, min: 330, minima: 14000, factor: 1.1,  cap: 6, desc: 'Para grupos y maletas' },
+  { id: 'lujo',      nombre: 'Lujo',     icono: IC.lujo, base: 9000, km: 3000, min: 450, minima: 22000, factor: 1,    cap: 4, desc: 'Vehículos premium' },
+  { id: 'envio',     nombre: 'Envíos',   icono: IC.envio, base: 2500, km: 900,  min: 100, minima: 5000,  factor: 0.8,  cap: 0, desc: 'Paquetes y domicilios' },
 ];
 const VEH = (id) => VEHICULOS.find((v) => v.id === id) || VEHICULOS[0];
 
@@ -76,14 +89,34 @@ async function obtenerRuta(a, b) {
 }
 
 /* ---------- Mapa ---------- */
-const mapa = L.map('mapa', { zoomControl: false }).setView(CENTRO, 13);
+const mapa = L.map('mapa', { zoomControl: false }).setView([CENTRO[0], CENTRO[1] - (innerWidth > 820 ? 0.035 : 0)], 13);
 L.control.zoom({ position: 'topright' }).addTo(mapa);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19, subdomains: 'abcd',
+// Mapas sin clave: OpenStreetMap; si sus teselas fallan, se cambia a Esri.
+const capaOSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap', maxZoom: 19, className: 'capa-mapa',
 }).addTo(mapa);
-const icono = (emoji, clase = '') =>
-  L.divIcon({ className: 'marcador ' + clase, html: `<span>${emoji}</span>`, iconSize: [40, 40], iconAnchor: [20, 20] });
+let fallos = 0, respaldo = false;
+capaOSM.on('tileerror', () => {
+  if (respaldo || ++fallos < 4) return;
+  respaldo = true;
+  mapa.removeLayer(capaOSM);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri &copy; OpenStreetMap', maxZoom: 19, className: 'capa-mapa',
+  }).addTo(mapa);
+});
+const icono = (tipo, svg) => {
+  if (tipo === 'conductor') return L.divIcon({ className: 'marcador', html: `<div class="pin-auto">${svg}</div>`, iconSize: [40, 40], iconAnchor: [20, 20] });
+  return L.divIcon({ className: 'marcador', html: `<div class="pin-${tipo}"></div>`, iconSize: [40, 40], iconAnchor: [20, 20] });
+};
 
+// Deja espacio para el panel y la tarjeta que flotan sobre el mapa.
+const margenes = () => {
+  const movil = innerWidth <= 820;
+  const tarjetaVisible = !document.querySelector('#tarjeta-viaje').classList.contains('oculto');
+  return movil
+    ? { paddingTopLeft: [30, 80], paddingBottomRight: [30, Math.round(innerHeight * 0.6)] }
+    : { paddingTopLeft: [450, 110], paddingBottomRight: [tarjetaVisible ? 420 : 70, 60] };
+};
 const marcadores = { origen: null, destino: null };
 let lineaRuta = null;
 let mConductor = null;
@@ -110,7 +143,7 @@ function fijarPunto(tipo, pos, nombre) {
   $('#in-' + tipo).value = nombre;
   if (marcadores[tipo]) marcadores[tipo].setLatLng(pos);
   else {
-    marcadores[tipo] = L.marker(pos, { icon: icono(tipo === 'origen' ? '🧍' : '🏁', tipo), draggable: true }).addTo(mapa);
+    marcadores[tipo] = L.marker(pos, { icon: icono(tipo), draggable: true }).addTo(mapa);
     marcadores[tipo].on('dragend', (e) => {
       if (estado.viaje) return;
       const p = e.target.getLatLng();
@@ -130,7 +163,7 @@ async function nombreDe(pos) {
   }
 }
 async function ponerConNombre(tipo, pos) {
-  fijarPunto(tipo, pos, `📌 ${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`);
+  fijarPunto(tipo, pos, `${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`);
   const n = await nombreDe(pos);
   if (n && estado[tipo] && estado[tipo].pos === pos) {
     estado[tipo].nombre = n;
@@ -211,14 +244,14 @@ async function actualizarRuta() {
   const seq = ++rutaSeq;
   const resumen = $('#resumen-ruta');
   resumen.classList.remove('oculto');
-  resumen.textContent = '🛣️ Calculando ruta…';
+  resumen.innerHTML = '<span class="chip">Calculando ruta…</span>';
   const ruta = await obtenerRuta(estado.origen.pos, estado.destino.pos);
   if (seq !== rutaSeq) return; // llegó una ruta vieja
   estado.ruta = ruta;
   if (lineaRuta) mapa.removeLayer(lineaRuta);
-  lineaRuta = L.polyline(ruta.coords, { color: '#7c3aed', weight: 6, opacity: 0.85 }).addTo(mapa);
-  mapa.fitBounds(lineaRuta.getBounds(), { padding: [60, 60] });
-  resumen.innerHTML = `🛣️ <b>${ruta.km.toFixed(1)} km</b> · ⏱️ <b>${Math.max(1, Math.round(ruta.min))} min</b> en carro${ruta.real ? '' : ' <small>(aprox.)</small>'}`;
+  lineaRuta = L.polyline(ruta.coords, { color: '#4c1d95', weight: 6, opacity: 0.9, lineCap: 'round' }).addTo(mapa);
+  mapa.fitBounds(lineaRuta.getBounds(), margenes());
+  resumen.innerHTML = `<span class="chip"><b>${ruta.km.toFixed(1)} km</b></span><span class="chip"><b>${Math.max(1, Math.round(ruta.min))} min</b> en carro</span>${ruta.real ? '' : '<span class="chip">aprox.</span>'}`;
   pintarVehiculos();
   actualizarBoton();
 }
@@ -233,7 +266,7 @@ function pintarVehiculos() {
     const detalle = estado.ruta ? `${Math.max(1, Math.round(estado.ruta.min * v.factor))} min de viaje` : v.desc;
     b.innerHTML = `<span class="v-icono">${v.icono}</span>
       <span class="v-info"><b>${v.nombre}${v.etiqueta ? `<span class="etiqueta">${v.etiqueta}</span>` : ''}</b>
-      <small>${v.cap ? '👤 ' + v.cap + ' · ' : ''}${detalle}</small></span>
+      <small>${v.cap ? v.cap + (v.cap > 1 ? ' personas' : ' persona') + ' · ' : ''}${detalle}</small></span>
       <span class="v-precio">${precio}</span>`;
     b.onclick = () => {
       estado.vehiculo = v.id;
@@ -312,8 +345,8 @@ const htmlConductor = (c, v) => `
   <div class="conductor">
     <div class="avatar">${esc(c.nombre[0])}</div>
     <div><b>${esc(c.nombre)}</b>
-      <small>⭐ ${c.calif} · ${c.viajes} viajes</small>
-      <small>${v.icono} ${esc(c.modelo)} · <span class="placa">${c.placa}</span></small>
+      <small><span class="estrella">★</span> ${c.calif} · ${c.viajes.toLocaleString('es-CO')} viajes</small>
+      <small>${esc(c.modelo)} <span class="placa">${c.placa}</span></small>
     </div>
   </div>`;
 
@@ -326,9 +359,9 @@ $('#btn-pedir').onclick = () => {
   };
   estado.viaje = viaje;
   actualizarBoton();
-  tarjeta(`<div class="buscando"><div class="radar"></div>
-    <h3>Buscando ${v.nombre.toLowerCase()} cerca de ti…</h3>
-    <p>${v.icono} Conectando con conductores · ${MONEDA.format(viaje.precio)}</p>
+  tarjeta(`<div class="buscando"><div class="radar">${v.icono}</div>
+    <h3>Buscando ${v.nombre.toLowerCase()}…</h3>
+    <p>Conectando con conductores cercanos · ${MONEDA.format(viaje.precio)}</p>
     <div class="acciones"><button class="btn-sec" data-acc="cancelar">Cancelar</button></div></div>`);
   viaje.timers.push(setTimeout(() => asignarConductor(viaje), 2500 + Math.random() * 1500));
 };
@@ -346,17 +379,18 @@ async function asignarConductor(viaje) {
   viaje.fase = 'llegando';
   const acercamiento = await obtenerRuta(inicio, viaje.origen.pos);
   if (estado.viaje !== viaje) return;
-  mConductor = L.marker(inicio, { icon: icono(v.icono, 'conductor'), zIndexOffset: 1000 }).addTo(mapa);
-  lineaConductor = L.polyline(acercamiento.coords, { color: '#ec4899', weight: 4, dashArray: '6 8' }).addTo(mapa);
-  mapa.fitBounds(L.latLngBounds([...acercamiento.coords, ...viaje.ruta.coords]), { padding: [60, 60] });
+  mConductor = L.marker(inicio, { icon: icono('conductor', v.icono), zIndexOffset: 1000 }).addTo(mapa);
+  lineaConductor = L.polyline(acercamiento.coords, { color: '#16a34a', weight: 4, dashArray: '2 9', lineCap: 'round' }).addTo(mapa);
+  mapa.fitBounds(L.latLngBounds([...acercamiento.coords, ...viaje.ruta.coords]), margenes());
   const espera = Math.max(1, Math.round(acercamiento.min * v.factor));
-  tarjeta(`<h3>🎉 ¡${esc(viaje.conductor.nombre.split(' ')[0])} va por ti!</h3>
+  tarjeta(`<span class="estado-chip">En camino</span>
+    <h3>${esc(viaje.conductor.nombre.split(' ')[0])} va por ti</h3>
     <p id="eta">Llega en ${espera} min</p>
     ${htmlConductor(viaje.conductor, v)}
-    <p>Dile este PIN al subir: <span class="pin">${viaje.pin}</span></p>
+    <div class="fila-pin">PIN de seguridad <span class="pin">${viaje.pin}</span></div>
     <div class="barra-progreso"><div id="prog"></div></div>
     <div class="acciones">
-      <button class="btn-sec" data-acc="llamar">📞 Llamar</button>
+      <button class="btn-sec" data-acc="llamar">Llamar</button>
       <button class="btn-sec" data-acc="cancelar">Cancelar</button>
     </div>`);
   viaje.pararAnim = animar(mConductor, acercamiento.coords, 9000, (p) => {
@@ -371,11 +405,12 @@ function conductorLlego(viaje) {
   viaje.fase = 'esperando';
   if (lineaConductor) mapa.removeLayer(lineaConductor);
   lineaConductor = null;
-  tarjeta(`<h3>📍 Tu ${viaje.v.nombre.toLowerCase()} llegó</h3>
+  tarjeta(`<span class="estado-chip">Llegó</span>
+    <h3>Tu ${viaje.v.nombre.toLowerCase()} te espera</h3>
     ${htmlConductor(viaje.conductor, viaje.v)}
-    <p>PIN de seguridad: <span class="pin">${viaje.pin}</span></p>
+    <div class="fila-pin">PIN de seguridad <span class="pin">${viaje.pin}</span></div>
     <div class="acciones">
-      <button class="btn-ok" data-acc="iniciar">Ya me subí ✅</button>
+      <button class="btn-ok" data-acc="iniciar">Ya me subí</button>
       <button class="btn-sec" data-acc="cancelar">Cancelar</button>
     </div>`);
   viaje.timers.push(setTimeout(() => iniciarViaje(viaje), 6000));
@@ -387,12 +422,13 @@ function iniciarViaje(viaje) {
   const v = viaje.v;
   const duracion = Math.max(1, Math.round(viaje.ruta.min * v.factor));
   if (marcadores.origen) marcadores.origen.setOpacity(0.4);
-  tarjeta(`<h3>🛣️ En camino a tu destino</h3>
+  tarjeta(`<span class="estado-chip">En viaje</span>
+    <h3>Rumbo a tu destino</h3>
     <p id="eta">Llegas en ${duracion} min · ${esc(acortar(viaje.destino.nombre))}</p>
     ${htmlConductor(viaje.conductor, v)}
     <div class="barra-progreso"><div id="prog"></div></div>
-    <div class="acciones"><button class="btn-sec" data-acc="compartir">🔗 Compartir viaje</button>
-    <button class="btn-no" data-acc="sos">🆘 SOS</button></div>`);
+    <div class="acciones"><button class="btn-sec" data-acc="compartir">Compartir viaje</button>
+    <button class="btn-no" data-acc="sos">SOS</button></div>`);
   const ms = Math.min(25000, Math.max(10000, viaje.ruta.km * 1500));
   viaje.pararAnim = animar(mConductor, viaje.ruta.coords, ms, (p) => {
     const prog = $('#prog'), eta = $('#eta');
@@ -407,11 +443,11 @@ function finalizarViaje(viaje) {
   viaje.fase = 'finalizado';
   viaje.calificacion = 5;
   guardarHistorial(viaje);
-  tarjeta(`<div class="buscando"><h3>🏁 ¡Llegaste!</h3>
+  tarjeta(`<div class="buscando"><div class="check">${IC.check}</div><h3>Llegaste</h3>
     <div class="total">${MONEDA.format(viaje.precio)}</div>
     <p>${esc(viaje.pago)} · ${viaje.ruta.km.toFixed(1)} km</p>
     <p style="margin-top:.6rem">¿Cómo te fue con ${esc(viaje.conductor.nombre.split(' ')[0])}?</p>
-    <div class="estrellas">${[1, 2, 3, 4, 5].map((n) => `<button class="on" data-acc="estrella" data-n="${n}">⭐</button>`).join('')}</div>
+    <div class="estrellas">${[1, 2, 3, 4, 5].map((n) => `<button class="on" data-acc="estrella" data-n="${n}" aria-label="${n} estrellas">${IC.estrella}</button>`).join('')}</div>
     <div class="acciones"><button class="btn-principal" data-acc="listo">Listo</button></div></div>`);
 }
 
@@ -443,14 +479,14 @@ $('#tarjeta-viaje').addEventListener('click', (e) => {
       iniciarViaje(viaje);
       break;
     case 'llamar':
-      toast(`📞 Llamando a ${viaje.conductor.nombre}… (demo)`);
+      toast(`Llamando a ${viaje.conductor.nombre}… (demo)`);
       break;
     case 'compartir':
       navigator.clipboard?.writeText(`Voy en PIB Master con ${viaje.conductor.nombre}, placa ${viaje.conductor.placa}.`);
-      toast('Datos del viaje copiados para compartir 🔗');
+      toast('Datos del viaje copiados para compartir');
       break;
     case 'sos':
-      toast('🆘 Alerta enviada a tus contactos de emergencia (demo).');
+      toast('Alerta enviada a tus contactos de emergencia (demo).');
       break;
     case 'estrella': {
       const n = +b.dataset.n;
@@ -461,7 +497,7 @@ $('#tarjeta-viaje').addEventListener('click', (e) => {
     }
     case 'listo':
       terminarViaje();
-      toast('¡Gracias por viajar con PIB Master! 💜');
+      toast('Gracias por viajar con PIB Master');
       break;
   }
 });
@@ -501,16 +537,16 @@ function pintarHistorial() {
   const h = leerHistorial();
   const cont = $('#lista-historial');
   if (!h.length) {
-    cont.innerHTML = '<p class="vacio">Aún no tienes viajes. ¡Pide el primero! 🚀</p>';
+    cont.innerHTML = '<p class="vacio">Aún no tienes viajes. Pide el primero.</p>';
     return;
   }
   cont.innerHTML = h.map((x) => {
     const v = VEH(x.vehiculo);
     const f = new Date(x.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' });
     return `<div class="viaje-hist"><span class="v-icono">${v.icono}</span><div>
-      <b>${v.nombre}</b> · <b class="precio">${MONEDA.format(x.precio)}</b>
-      <small>🟢 ${esc(x.origen)}</small><small>🏁 ${esc(x.destino)}</small>
-      <small>${f} · ${x.km} km · ${esc(x.conductor)} · ${'⭐'.repeat(x.calificacion || 5)}</small></div></div>`;
+      <div class="fila"><span>${v.nombre}</span><span>${MONEDA.format(x.precio)}</span></div>
+      <small>Desde ${esc(x.origen)}</small><small>Hasta ${esc(x.destino)}</small>
+      <small>${f} · ${x.km} km · ${esc(x.conductor)} · ${'★'.repeat(x.calificacion || 5)}</small></div></div>`;
   }).join('');
 }
 $('#btn-borrar-historial').onclick = () => {
@@ -521,7 +557,7 @@ $('#btn-borrar-historial').onclick = () => {
 
 /* ---------- Modo conductor (simulado) ---------- */
 const cond = { online: false, ganancias: 0, viajes: 0, timer: null, intervalo: null, actual: null };
-$('#sel-veh-cond').innerHTML = VEHICULOS.map((v) => `<option value="${v.id}">${v.icono} ${v.nombre}</option>`).join('');
+$('#sel-veh-cond').innerHTML = VEHICULOS.map((v) => `<option value="${v.id}">${v.nombre}</option>`).join('');
 
 function pintarStats() {
   $('#st-ganancias').textContent = MONEDA.format(cond.ganancias);
@@ -531,14 +567,14 @@ function pintarStats() {
 $('#btn-conectar').onclick = () => {
   cond.online = !cond.online;
   const btn = $('#btn-conectar');
-  btn.textContent = cond.online ? '🔴 Desconectarme' : '🟢 Conectarme';
+  btn.textContent = cond.online ? 'Desconectarme' : 'Conectarme';
   btn.classList.toggle('apagar', cond.online);
   clearTimeout(cond.timer);
   clearInterval(cond.intervalo);
   if (cond.online) {
-    $('#solicitudes').innerHTML = '<div class="buscando"><div class="radar"></div><p>Esperando solicitudes…</p></div>';
+    $('#solicitudes').innerHTML = `<div class="buscando"><div class="radar">${IC.persona}</div><p>Esperando solicitudes…</p></div>`;
     programarSolicitud();
-    toast('Estás en línea 🟢');
+    toast('Estás en línea');
   } else {
     cond.actual = null;
     capaConductorModo.clearLayers();
@@ -562,20 +598,20 @@ function nuevaSolicitud() {
   const sol = { a, b, km, v, precio: tarifa(v, ruta), pasajero: `${al(NOMBRES)} ${al(APELLIDOS)[0]}.`, calif: (4.5 + Math.random() * 0.5).toFixed(1) };
   let restante = 15;
   capaConductorModo.clearLayers();
-  L.marker(a, { icon: icono('🧍', 'origen') }).addTo(capaConductorModo);
-  L.marker(b, { icon: icono('🏁', 'destino') }).addTo(capaConductorModo);
-  L.polyline([a, b], { color: '#f97316', weight: 4, dashArray: '6 8' }).addTo(capaConductorModo);
+  L.marker(a, { icon: icono('origen') }).addTo(capaConductorModo);
+  L.marker(b, { icon: icono('destino') }).addTo(capaConductorModo);
+  L.polyline([a, b], { color: '#16a34a', weight: 4, dashArray: '2 9', lineCap: 'round' }).addTo(capaConductorModo);
   $('#solicitudes').innerHTML = `<div class="solicitud">
-    <p><b>Nueva solicitud ${v.icono}</b> · <span id="cuenta">${restante}s</span></p>
+    <p><b>Nueva solicitud · ${v.nombre}</b> <span id="cuenta" class="cuenta">${restante}s</span></p>
     <div class="precio">${MONEDA.format(Math.round(sol.precio * 0.8))}</div>
-    <p>👤 ${esc(sol.pasajero)} · ⭐ ${sol.calif}</p>
-    <p>🛣️ ${km.toFixed(1)} km · ⏱️ ${Math.max(1, Math.round(ruta.min * v.factor))} min</p>
+    <p>${esc(sol.pasajero)} · <span class="estrella">★</span> ${sol.calif}</p>
+    <p>${km.toFixed(1)} km · ${Math.max(1, Math.round(ruta.min * v.factor))} min</p>
     <div class="acciones"><button class="btn-ok" id="sol-ok">Aceptar</button><button class="btn-no" id="sol-no">Rechazar</button></div>
   </div>`;
   const descartar = (msg) => {
     clearInterval(cond.intervalo);
     capaConductorModo.clearLayers();
-    $('#solicitudes').innerHTML = '<div class="buscando"><div class="radar"></div><p>Esperando solicitudes…</p></div>';
+    $('#solicitudes').innerHTML = `<div class="buscando"><div class="radar">${IC.persona}</div><p>Esperando solicitudes…</p></div>`;
     if (msg) toast(msg);
     programarSolicitud();
   };
@@ -591,8 +627,8 @@ function nuevaSolicitud() {
     clearInterval(cond.intervalo);
     cond.actual = sol;
     pintarStats();
-    mapa.fitBounds(L.latLngBounds([a, b]), { padding: [60, 60] });
-    const m = L.marker(a, { icon: icono(v.icono, 'conductor') }).addTo(capaConductorModo);
+    mapa.fitBounds(L.latLngBounds([a, b]), margenes());
+    const m = L.marker(a, { icon: icono('conductor', v.icono) }).addTo(capaConductorModo);
     $('#solicitudes').innerHTML = `<div class="solicitud"><p><b>Viaje en curso</b> con ${esc(sol.pasajero)}</p>
       <div class="barra-progreso"><div id="prog-cond"></div></div></div>`;
     animar(m, [a, b], 7000, (p) => {
@@ -605,7 +641,7 @@ function nuevaSolicitud() {
       cond.viajes++;
       cond.actual = null;
       pintarStats();
-      toast(`✅ Viaje completado: +${MONEDA.format(gano)}`);
+      toast(`Viaje completado: +${MONEDA.format(gano)}`);
       descartar();
     });
   };
