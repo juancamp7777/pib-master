@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PIB Master · Viaja en moto, carro y más</title>
+  <meta name="description" content="PIB Master: pide moto, carro, van, lujo, taxi o envíos en segundos.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="logo"><span class="logo-icono">🚀</span> <b>PIB</b>&nbsp;Master</div>
+    <nav class="pestanas">
+      <button class="pestana activa" data-vista="pasajero">🧍 Pedir viaje</button>
+      <button class="pestana" data-vista="conductor">🧑‍✈️ Soy conductor</button>
+      <button class="pestana" data-vista="historial">🧾 Mis viajes</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <!-- PASAJERO -->
+      <section id="vista-pasajero" class="vista activa">
+        <h1>¿A dónde vamos hoy?</h1>
+        <p class="sub">Moto, carro, van, lujo, taxi o envíos. Tú eliges.</p>
+
+        <div class="campos">
+          <div class="campo">
+            <span class="punto origen"></span>
+            <input id="in-origen" placeholder="Punto de recogida" autocomplete="off">
+            <button id="btn-ubicacion" class="btn-icono" title="Usar mi ubicación">📍</button>
+          </div>
+          <div class="campo">
+            <span class="punto destino"></span>
+            <input id="in-destino" placeholder="¿A dónde vas?" autocomplete="off">
+          </div>
+          <ul id="sugerencias" class="sugerencias"></ul>
+        </div>
+        <p class="pista">💡 También puedes tocar el mapa: primero la recogida y luego el destino. Los marcadores se pueden arrastrar.</p>
+
+        <div id="resumen-ruta" class="resumen-ruta oculto"></div>
+        <div id="lista-vehiculos" class="vehiculos"></div>
+
+        <div class="pago">
+          <label for="sel-pago">Pago</label>
+          <select id="sel-pago">
+            <option>💵 Efectivo</option>
+            <option>💳 Tarjeta</option>
+            <option>📱 Nequi / Daviplata</option>
+          </select>
+        </div>
+
+        <button id="btn-pedir" class="btn-principal" disabled>Elige recogida y destino</button>
+        <button id="btn-reiniciar" class="btn-sec ancho">Limpiar</button>
+      </section>
+
+      <!-- CONDUCTOR -->
+      <section id="vista-conductor" class="vista">
+        <h1>Modo conductor</h1>
+        <p class="sub">Conéctate y recibe solicitudes de viaje cerca de ti.</p>
+        <div class="pago">
+          <label for="sel-veh-cond">Mi vehículo</label>
+          <select id="sel-veh-cond"></select>
+        </div>
+        <button id="btn-conectar" class="btn-principal">🟢 Conectarme</button>
+        <div class="stats">
+          <div><b id="st-ganancias">$0</b><span>Ganancias hoy</span></div>
+          <div><b id="st-viajes">0</b><span>Viajes</span></div>
+          <div><b id="st-estado">Desconectado</b><span>Estado</span></div>
+        </div>
+        <div id="solicitudes"><p class="vacio">Conéctate para empezar a recibir viajes.</p></div>
+        <p class="pista">PIB Master cobra una comisión del 20 %. Lo que ves en ganancias ya es tu parte.</p>
+      </section>
+
+      <!-- HISTORIAL -->
+      <section id="vista-historial" class="vista">
+        <h1>Mis viajes</h1>
+        <p class="sub">Se guardan en este navegador.</p>
+        <div id="lista-historial"></div>
+        <button id="btn-borrar-historial" class="btn-sec ancho">Borrar historial</button>
+      </section>
+    </aside>
+
+    <div class="mapa-wrap">
+      <div id="mapa"></div>
+      <div id="tarjeta-viaje" class="tarjeta-viaje oculto"></div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
